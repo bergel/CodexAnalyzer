@@ -13,7 +13,9 @@ CodexAnalyzerTest >> testBasic [
 	self assert: ca numberOfEvents equals: 46.
 	
 	evt := ca events first.
-	self assert: evt class equals: CASessionMeta
+	self assert: evt class equals: CASessionMeta.
+	self assert: evt ordinal equals: 0.
+	self assert: evt timestamp equals: (DateAndTime fromString: '2026-12-01T13:02:47.742Z')
 ]
 
 { #category : 'tests' }

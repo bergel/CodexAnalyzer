@@ -13,7 +13,7 @@ CodexAnalyzer >> events [
 	^ events
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'public' }
 CodexAnalyzer >> importJSONText: aString [
 	| jsons cls |
 	jsons := aString lines collect: [ :js | STONJSON fromString: js ].
@@ -21,7 +21,7 @@ CodexAnalyzer >> importJSONText: aString [
 		cls := CAAbstractEvent classForType: (j at: 'type').
 		cls new
 			ordinal: (j at: 'ordinal') asInteger;
-			timestamp: (j at: 'timestamp');
+			timestamp: (DateAndTime fromString: (j at: 'timestamp'));
 			payload: (j at: 'payload');
 			yourself ].
 	
