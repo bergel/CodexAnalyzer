@@ -8,6 +8,15 @@ Class {
 	#package : 'CodexAnalyzer'
 }
 
+{ #category : 'examples' }
+CodexAnalyzer class >> example01 [
+	| c |
+	c := CodexAnalyzer new 
+		importJSONText: (CodexAnalyzerData new data1);
+		visualizeTimeLine.
+	c inspect
+]
+
 { #category : 'accessing' }
 CodexAnalyzer >> events [
 	^ events
@@ -33,7 +42,42 @@ CodexAnalyzer >> initialize [
 	events := OrderedCollection new
 ]
 
+{ #category : 'public - visualization' }
+CodexAnalyzer >> inspectorCanvas: aBuilder [
+	<inspectorPresentationOrder: 90 title: 'Canvas'>
+	
+	^ (aBuilder instantiate: SpRoassalInspectorPresenter)
+		canvas: self visualize;
+		yourself
+]
+
+{ #category : 'public - visualization' }
+CodexAnalyzer >> inspectorTimeLine: aBuilder [
+	<inspectorPresentationOrder: 90 title: 'TimeLine'>
+	
+	^ (aBuilder instantiate: SpRoassalInspectorPresenter)
+		canvas: self visualizeTimeLine;
+		yourself
+]
+
 { #category : 'accessing' }
 CodexAnalyzer >> numberOfEvents [
 	^ events size
+]
+
+{ #category : 'public - visualization' }
+CodexAnalyzer >> visualizeTimeLine [
+	| canvas ftd circles |
+	canvas := RSCanvas new.
+	ftd := events first timestamp asSeconds.
+	circles := RSCircle models: events.
+	canvas addAll: circles.
+	circles @ RSPopup.
+	RSNormalizer position
+		shapes: circles;
+		from: 5;
+		to: 300;
+		normalize: [ :evt | evt timestamp asSeconds @ 0 ].
+	
+	^ canvas
 ]
