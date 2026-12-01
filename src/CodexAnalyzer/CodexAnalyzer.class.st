@@ -18,12 +18,20 @@ CodexAnalyzer class >> example01 [
 ]
 
 { #category : 'accessing' }
+CodexAnalyzer >> allEvents [
+	^ events select: [ :e | e class == CAEvent ] 
+]
+
+{ #category : 'accessing' }
 CodexAnalyzer >> events [
 	^ events
 ]
 
 { #category : 'public' }
 CodexAnalyzer >> importJSONText: aString [
+	"
+	self new importJSONText: (CodexAnalyzerData new data1); yourself
+	"
 	| jsons cls |
 	jsons := aString lines collect: [ :js | STONJSON fromString: js ].
 	events := jsons collect: [ :j |
@@ -47,7 +55,7 @@ CodexAnalyzer >> inspectorCanvas: aBuilder [
 	<inspectorPresentationOrder: 90 title: 'Canvas'>
 	
 	^ (aBuilder instantiate: SpRoassalInspectorPresenter)
-		canvas: self visualize;
+		canvas: self visualizeTimeLine;
 		yourself
 ]
 
@@ -67,6 +75,7 @@ CodexAnalyzer >> numberOfEvents [
 
 { #category : 'public - visualization' }
 CodexAnalyzer >> visualizeTimeLine [
+	"self example01"
 	| canvas ftd circles |
 	canvas := RSCanvas new.
 	ftd := events first timestamp asSeconds.
