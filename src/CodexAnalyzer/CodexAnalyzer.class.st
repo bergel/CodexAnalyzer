@@ -10,21 +10,54 @@ Class {
 
 { #category : 'examples' }
 CodexAnalyzer class >> example01 [
-	| c |
-	c := CodexAnalyzer new 
+	| c ca |
+	ca := CodexAnalyzer new .
+	c := ca
 		importJSONText: (CodexAnalyzerData new data1);
 		visualizeTimeLine.
-	c inspect
+	"c inspect"
+	
+	^ ca
 ]
 
-{ #category : 'accessing' }
-CodexAnalyzer >> allEvents [
-	^ events select: [ :e | e class == CAEvent ] 
+{ #category : 'accessing - computed' }
+CodexAnalyzer >> allEventMsgs [
+	^ events select: [ :e | e class == CAEventMsg ] 
+]
+
+{ #category : 'accessing - computed' }
+CodexAnalyzer >> allResponseItems [
+	^ events select: [ :e | e class == CAResponseItem ] 
+]
+
+{ #category : 'accessing - computed' }
+CodexAnalyzer >> allSessionMetas [
+	^ events select: [ :e | e class == CASessionMeta ] 
+]
+
+{ #category : 'accessing - computed' }
+CodexAnalyzer >> allTokenUsageRecords [
+	^ events select: [ :e | e class == CATokenUsageRecord ] 
+]
+
+{ #category : 'accessing - computed' }
+CodexAnalyzer >> allTurnContexts [
+	^ events select: [ :e | e class == CATurnContext ] 
+]
+
+{ #category : 'accessing - computed' }
+CodexAnalyzer >> allWorldStates [
+	^ events select: [ :e | e class == CAWorldState ] 
 ]
 
 { #category : 'accessing' }
 CodexAnalyzer >> events [
 	^ events
+]
+
+{ #category : 'accessing' }
+CodexAnalyzer >> getAll: aClass [
+	^ events select: [ :e | e class == aClass ] 
 ]
 
 { #category : 'public' }
@@ -75,18 +108,53 @@ CodexAnalyzer >> numberOfEvents [
 
 { #category : 'public - visualization' }
 CodexAnalyzer >> visualizeTimeLine [
-	"self example01"
-	| canvas ftd circles |
+	"
+	self example01
+	"
+	| canvas circles index box r separationLine |
 	canvas := RSCanvas new.
-	ftd := events first timestamp asSeconds.
-	circles := RSCircle models: events.
-	canvas addAll: circles.
-	circles @ RSPopup.
-	RSNormalizer position
-		shapes: circles;
-		from: 5;
-		to: 300;
-		normalize: [ :evt | evt timestamp asSeconds @ 0 ].
+	"ftd := events first timestamp asSeconds."
 	
-	^ canvas
+	index := 0.
+	CAAbstractEvent allSubclassesDo: [ :cls |
+		circles := RSCircle models: (self getAll: cls).
+		circles color: Color random.
+		canvas addAll: circles.
+		circles @ RSPopup.
+		RSNormalizer position
+			shapes: circles;
+			from: 5 @ (index * 30);
+			to: 300 @ (index * 30);
+			normalize: [ :evt | evt timestamp asSeconds @ (index * 30) ].
+		
+		cls == CATokenUsageRecord ifTrue: [ 
+			RSNormalizer size
+				shapes: circles;
+				from: 5;
+				to: 28;
+				normalize: [ :ur | ur totalTokens ].
+		].
+		cls == CAEventMsg ifTrue: [ 
+			RSNormalizer size
+				shapes: circles;
+				from: 5;
+				to: 28;
+				normalize: #lastTokenUsage.
+		].
+		
+		separationLine := RSLine new from: (0 @ ((index + 0.5) * 30)); to: (300 @ ((index + 0.5) * 30)).
+		canvas add: separationLine.
+		index := index + 1.
+	].
+	
+	box := RSBox new color: Color veryLightGray.
+	canvas add: box.
+	r := canvas encompassingRectangle.
+	box translateTo: r center.
+	box extent: r extent.
+	box pushBack.
+	box color: Color white.
+	box border: (RSBorder new color: Color veryVeryLightGray).
+	
+	^ canvas @ RSCanvasController
 ]
